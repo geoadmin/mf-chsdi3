@@ -2465,7 +2465,7 @@ class SwissGeocover2dUnconsolidated(Base, Vector, SwissGeocover2d):
     __tablename__ = 'swissgeocover2d_unco_deposits'
     __bodId__ = 'ch.swisstopo.geologie-swissgeocover2d_unconsolidated'
     __template__ = 'templates/htmlpopup/swissgeocover2d_unconsolidated.mako'
-    __label__ = 'label'
+    __label__ = 'runc_litho_de'
     runc_litho_de = Column('runc_litho_de', Unicode)
     runc_litho_fr = Column('runc_litho_fr', Unicode)
     runc_litstrat_de = Column('runc_litstrat_de', Unicode)
@@ -3406,6 +3406,7 @@ class HartsteinVorkommen(Base, Vector):
     __bodId__ = 'ch.swisstopo.geologie-hartsteinvorkommen'
     __template__ = 'templates/htmlpopup/hartsteinvorkommen.mako'
     __extended_info__ = True
+    __label__ = 'unit_en'
     id = Column('bgdi_id', Integer, primary_key=True)
     please_note_de = Column('please_note_de', Unicode)
     please_note_fr = Column('please_note_fr', Unicode)
