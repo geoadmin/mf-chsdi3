@@ -359,7 +359,6 @@ def _get_feature_by_id(featureId, params, model):
     if isinstance(id_type, Integer):
         if not re.fullmatch(r'[0-9]+', featureId):
             return None
-        featureId = int(featureId)
 
     query = params.request.db.query(model) \
                              .filter(model.id == featureId)
