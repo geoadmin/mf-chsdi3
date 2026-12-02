@@ -667,6 +667,44 @@ class TestIdentifyService(TestsBase):
         resp_all = self.testapp.get('/rest/services/all/MapServer/identify', params=params, headers=accept_headers, status=200)
         all_years = {r['properties']['jahr'] for r in resp_all.json['results']}
         self.assertEqual(years, {max(all_years)})
+        # the year that was applied is returned with the feature
+        self.assertEqual(results[0]['timeInstant'], max(all_years))
+        for result in resp_all.json['results']:
+            self.assertEqual(result['timeInstant'], 'all')
+
+    def test_identify_timeinstant_in_response(self):
+        params = {'geometryType': 'esriGeometryPoint',
+                  'geometry': '614277,188148',
+                  'imageDisplay': '1920,573,96',
+                  'mapExtent': '570727,172398,666727,201048',
+                  'tolerance': '10',
+                  'returnGeometry': 'true',
+                  'layers': 'all:ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill',
+                  'timeInstant': '1888'}
+        # esrijson (default) and geojson, with geometry
+        for geometryFormat in ('esrijson', 'geojson'):
+            params['geometryFormat'] = geometryFormat
+            resp = self.testapp.get('/rest/services/all/MapServer/identify', params=params, headers=accept_headers, status=200)
+            self.assertEqual(len(resp.json['results']), 1)
+            self.assertEqual(resp.json['results'][0]['timeInstant'], 1888)
+        # without geometry
+        params['returnGeometry'] = 'false'
+        resp = self.testapp.get('/rest/services/all/MapServer/identify', params=params, headers=accept_headers, status=200)
+        self.assertEqual(resp.json['results'][0]['timeInstant'], 1888)
+
+    def test_identify_no_timeinstant_in_response_for_layer_not_time_enabled(self):
+        params = {'geometryType': 'esriGeometryPoint',
+                  'geometry': '630853.8,170647.9',
+                  'geometryFormat': 'geojson',
+                  'imageDisplay': '1920,734,96',
+                  'mapExtent': '134253,-21102,1382253,455997',
+                  'tolerance': '5',
+                  'layers': 'all:ch.swisstopo.swissboundaries3d-kanton-flaeche.fill',
+                  'timeInstant': '2000'}
+        resp = self.testapp.get('/rest/services/all/MapServer/identify', params=params, headers=accept_headers, status=200)
+        self.assertGreater(len(resp.json['results']), 0)
+        for result in resp.json['results']:
+            self.assertNotIn('timeInstant', result)
 
     def test_identify_timeinstant_all_case_insensitive(self):
         params = {'geometryFormat': 'geojson',
