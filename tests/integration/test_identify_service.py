@@ -629,7 +629,7 @@ class TestIdentifyService(TestsBase):
         self.assertEqual(resp_1.json['results'][0]['id'], resp_2.json['results'][0]['id'])
 
     def test_identify_timeinstant_swissboundaries3d_gemeinden(self):
-        # without timeInstant a lot of features should be returned
+        # with timeInstant=all a lot of features (all years) should be returned
         params = {'geometryFormat': 'geojson',
                   'geometryType': 'esriGeometryPoint',
                   'geometry': '614277,188148',
@@ -637,7 +637,8 @@ class TestIdentifyService(TestsBase):
                   'mapExtent': '570727,172398,666727,201048',
                   'tolerance': '10',
                   'returnGeometry': 'true',
-                  'layers': 'all:ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill'}
+                  'layers': 'all:ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill',
+                  'timeInstant': 'all'}
         resp_1 = self.testapp.get('/rest/services/all/MapServer/identify', params=params, headers=accept_headers, status=200)
         self.assertEqual(resp_1.content_type, 'application/geo+json')
         self.assertGreater(len(resp_1.json['results']), 1)
@@ -646,6 +647,26 @@ class TestIdentifyService(TestsBase):
         params['timeInstant'] = '1888'
         resp_2 = self.testapp.get('/rest/services/ech/MapServer/identify', params=params, headers=accept_headers, status=200)
         self.assertEqual(len(resp_2.json['results']), 1)
+        self.assertEqual(resp_2.json['results'][0]['properties']['jahr'], 1888)
+
+    def test_identify_no_timeinstant_returns_most_recent_year(self):
+        params = {'geometryFormat': 'geojson',
+                  'geometryType': 'esriGeometryPoint',
+                  'geometry': '614277,188148',
+                  'imageDisplay': '1920,573,96',
+                  'mapExtent': '570727,172398,666727,201048',
+                  'tolerance': '10',
+                  'returnGeometry': 'false',
+                  'layers': 'all:ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill'}
+        resp = self.testapp.get('/rest/services/all/MapServer/identify', params=params, headers=accept_headers, status=200)
+        results = resp.json['results']
+        self.assertEqual(len(results), 1)
+        years = {r['properties']['jahr'] for r in results}
+
+        params['timeInstant'] = 'all'
+        resp_all = self.testapp.get('/rest/services/all/MapServer/identify', params=params, headers=accept_headers, status=200)
+        all_years = {r['properties']['jahr'] for r in resp_all.json['results']}
+        self.assertEqual(years, {max(all_years)})
 
     def test_identify_timeinstant_all_returns_all_years(self):
         params = {'geometryFormat': 'geojson',
@@ -656,12 +677,12 @@ class TestIdentifyService(TestsBase):
                   'tolerance': '10',
                   'returnGeometry': 'false',
                   'layers': 'all:ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill'}
-        # without timeInstant, all years are returned (unchanged)
+        params['timeInstant'] = 'all'
         resp = self.testapp.get('/rest/services/all/MapServer/identify', params=params, headers=accept_headers, status=200)
         ids = sorted(r['id'] for r in resp.json['results'])
         self.assertGreater(len(ids), 1)
-        # timeInstant=all (any case) returns the same features
-        for value in ('all', 'ALL', 'All'):
+        # timeInstant=all is case insensitive
+        for value in ('ALL', 'All'):
             params['timeInstant'] = value
             resp_all = self.testapp.get('/rest/services/all/MapServer/identify', params=params, headers=accept_headers, status=200)
             self.assertEqual(sorted(r['id'] for r in resp_all.json['results']), ids)
