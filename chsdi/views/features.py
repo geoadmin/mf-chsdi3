@@ -16,12 +16,12 @@ from geoalchemy2.types import Geometry
 
 from chsdi.lib.validation.features import HtmlPopupServiceValidation, ExtendedHtmlPopupServiceValidation, GetFeatureServiceValidation, AttributesServiceValidation
 from chsdi.lib.validation.find import FindServiceValidation
-from chsdi.lib.validation.identify import IdentifyServiceValidation
+from chsdi.lib.validation.identify import IdentifyServiceValidation, ALL_TIME_INSTANTS
 from chsdi.lib.helpers import format_query, decompress_gzipped_string, center_from_box2d, make_geoadmin_url, shift_to, unnacent_where_text
 from chsdi.lib.filters import full_text_search
 from chsdi.models.s3_client import get_file_from_bucket
 from chsdi.models import models_from_bodid, queryable_models_from_bodid, oereb_models_from_bodid
-from chsdi.models.bod import OerebMetadata, get_bod_model
+from chsdi.models.bod import OerebMetadata, get_bod_model, get_layer_latest_year
 from chsdi.models.vector import get_scale, get_resolution, has_buffer
 from chsdi.models.grid import get_grid_spec, get_grid_layer_properties
 from chsdi.views.layers import get_layer, get_layers_metadata_for_params
@@ -294,8 +294,10 @@ def _identify_db(params, layerBodIds):
     features = []
     if len(layerBodIds) == 0:
         return features
+    appliedTimeInstants = {}
     feature_gen = _get_features_for_filters(
-        params, layerBodIds, maxFeatures=maxFeatures, where=params.where)
+        params, layerBodIds, maxFeatures=maxFeatures, where=params.where,
+        appliedTimeInstants=appliedTimeInstants)
     while len(features) <= maxFeatures:
         try:
             feature = next(feature_gen)
@@ -309,7 +311,11 @@ def _identify_db(params, layerBodIds):
         except StopIteration:
             break
         else:
-            features.append(_process_feature(feature, params))
+            processed = _process_feature(feature, params)
+            # Time filter applied to this feature's layer (only for time enabled layers)
+            if type(feature) in appliedTimeInstants:
+                processed['timeInstant'] = appliedTimeInstants[type(feature)]
+            features.append(processed)
     return features
 
 
@@ -474,11 +480,50 @@ def _render_feature_template(options, request):
         }, request=request)
 
 
-def _get_features_for_filters(params, layerBodIds, maxFeatures=None, where=None):
+_UNRESOLVED = object()
+
+
+def _requested_time_instant(params, layerBodId):
+    '''Return the timeInstant requested for a layer (a year, 'all' or None).'''
+    instants = params.timeInstant
+    if instants is None:
+        return None
+    # Several instants are given in the same order as the layers parameter
+    if isinstance(params.layers, list) and layerBodId in params.layers and \
+            len(instants) >= len(params.layers):
+        return instants[params.layers.index(layerBodId)]
+    # A single instant applies to all layers
+    return instants[0]
+
+
+def _resolve_time_instant(params, layerBodId):
+    '''Return the year to filter a time enabled layer on, or None for no filter.
+
+    - timeInstant=all: no filter, all years are returned
+    - a year: features of this year
+    - not provided (or empty for this layer): the most recent year of the
+      layer's BOD timestamps (no filter if the layer has none)
+    '''
+    timeInstant = _requested_time_instant(params, layerBodId)
+    if timeInstant == ALL_TIME_INSTANTS:
+        return None
+    if timeInstant is None:
+        return get_layer_latest_year(params.request.db, layerBodId)
+    return timeInstant
+
+
+def _get_features_for_filters(params, layerBodIds, maxFeatures=None, where=None,
+                              appliedTimeInstants=None):
     ''' Returns a generator function that yields
-    a feature. '''
+    a feature.
+
+    If appliedTimeInstants is a dict, the time filter applied to each time
+    enabled model is stored in it ({model class: year or 'all'}) before the
+    features of this model are yielded. '''
     for layer in layerBodIds:
         layerBodId, models = next(iter(layer.items()))
+        # Resolved lazily, only if one of the models is time enabled
+        timeInstant = _UNRESOLVED
 
         # Determine the limit
         limits = [x for x in [maxFeatures, params.limit] if x is not None]
@@ -518,13 +563,15 @@ def _get_features_for_filters(params, layerBodIds, maxFeatures=None, where=None)
                 query = query.filter(geomFilter)
 
             # Filter by time instant
-            if params.timeInstant is not None and hasattr(model, '__timeInstant__'):
-                timeInstantColumn = model.time_instant_column()
-                timeInstantIndex = layerBodIds.index(layer)
-                timeInstant = params.timeInstant[timeInstantIndex]
-                if timeInstant:
+            if hasattr(model, '__timeInstant__'):
+                if timeInstant is _UNRESOLVED:
+                    timeInstant = _resolve_time_instant(params, layerBodId)
+                if appliedTimeInstants is not None:
+                    appliedTimeInstants[model] = \
+                        ALL_TIME_INSTANTS if timeInstant is None else timeInstant
+                if timeInstant is not None:
                     query = query.filter(
-                        timeInstantColumn == timeInstant)
+                        model.time_instant_column() == timeInstant)
 
             if hasattr(model, 'bgdi_order'):
                 # bgdi_order used only in zeitreihen at the moment
@@ -707,7 +754,8 @@ def _get_features_releases(model, params):
             params.srid
         )
         query = query.filter(geomFilter)
-    if params.timeInstant is not None and hasattr(model, '__timeInstant__'):
+    if params.timeInstant is not None and ALL_TIME_INSTANTS not in params.timeInstant and \
+            hasattr(model, '__timeInstant__'):
         timeInstantColumn = model.time_instant_column()
         query = query.filter(timeInstantColumn == params.timeInstant)
     if hasattr(model, 'bgdi_order'):
