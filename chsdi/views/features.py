@@ -294,8 +294,10 @@ def _identify_db(params, layerBodIds):
     features = []
     if len(layerBodIds) == 0:
         return features
+    appliedTimeInstants = {}
     feature_gen = _get_features_for_filters(
-        params, layerBodIds, maxFeatures=maxFeatures, where=params.where)
+        params, layerBodIds, maxFeatures=maxFeatures, where=params.where,
+        appliedTimeInstants=appliedTimeInstants)
     while len(features) <= maxFeatures:
         try:
             feature = next(feature_gen)
@@ -309,7 +311,11 @@ def _identify_db(params, layerBodIds):
         except StopIteration:
             break
         else:
-            features.append(_process_feature(feature, params))
+            processed = _process_feature(feature, params)
+            # Time filter applied to this feature's layer (only for time enabled layers)
+            if type(feature) in appliedTimeInstants:
+                processed['timeInstant'] = appliedTimeInstants[type(feature)]
+            features.append(processed)
     return features
 
 
@@ -506,9 +512,14 @@ def _resolve_time_instant(params, layerBodId):
     return timeInstant
 
 
-def _get_features_for_filters(params, layerBodIds, maxFeatures=None, where=None):
+def _get_features_for_filters(params, layerBodIds, maxFeatures=None, where=None,
+                              appliedTimeInstants=None):
     ''' Returns a generator function that yields
-    a feature. '''
+    a feature.
+
+    If appliedTimeInstants is a dict, the time filter applied to each time
+    enabled model is stored in it ({model class: year or 'all'}) before the
+    features of this model are yielded. '''
     for layer in layerBodIds:
         layerBodId, models = next(iter(layer.items()))
         # Resolved lazily, only if one of the models is time enabled
@@ -555,6 +566,9 @@ def _get_features_for_filters(params, layerBodIds, maxFeatures=None, where=None)
             if hasattr(model, '__timeInstant__'):
                 if timeInstant is _UNRESOLVED:
                     timeInstant = _resolve_time_instant(params, layerBodId)
+                if appliedTimeInstants is not None:
+                    appliedTimeInstants[model] = \
+                        ALL_TIME_INSTANTS if timeInstant is None else timeInstant
                 if timeInstant is not None:
                     query = query.filter(
                         model.time_instant_column() == timeInstant)
