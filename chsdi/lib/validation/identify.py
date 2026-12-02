@@ -8,6 +8,9 @@ from chsdi.lib.esrijson.geometry import to_shape
 from chsdi.lib.helpers import float_raise_nan
 from chsdi.lib.validation import BaseFeaturesValidation
 
+# Value of the timeInstant parameter meaning "do not filter by time" (all years)
+ALL_TIME_INSTANTS = 'all'
+
 
 class IdentifyServiceValidation(BaseFeaturesValidation):
 
@@ -244,6 +247,8 @@ class IdentifyServiceValidation(BaseFeaturesValidation):
     @timeInstant.setter
     def timeInstant(self, value):
         def validateTimeinstant(instant):
+            if instant.lower() == ALL_TIME_INSTANTS:
+                return ALL_TIME_INSTANTS
             if len(instant) not in (0, 4):
                 raise HTTPBadRequest(
                     'Only years are supported as timeInstant parameter: provided value %s' % instant)
