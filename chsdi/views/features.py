@@ -357,7 +357,7 @@ def _get_features(params, extended=False, process=True):
 def _get_feature_by_id(featureId, params, model):
     id_type = model.primary_key_column().type
     if isinstance(id_type, Integer):
-        if not re.fullmatch(r'[+-]?[0-9]+', featureId):
+        if not re.fullmatch(r'[0-9]+', featureId):
             return None
         featureId = int(featureId)
 
