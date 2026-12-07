@@ -477,6 +477,8 @@ class TestIdentifyService(TestsBase):
                   'mapExtent': '548945.5,147956,549402,148103.5',
                   'tolerance': '1',
                   'layers': 'all:ch.swisstopo.lubis-luftbilder_farbe',
+                  # time enabled layer: all years, the most recent one has no feature here
+                  'timeInstant': 'all',
                   'geometryFormat': 'geojson'}
         resp_1 = self.testapp.get('/rest/services/ech/MapServer/identify', params=params, headers=accept_headers, status=200)
         self.assertEqual(resp_1.content_type, 'application/geo+json')
