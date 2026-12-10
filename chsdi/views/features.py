@@ -16,7 +16,7 @@ from geoalchemy2.types import Geometry
 
 from chsdi.lib.validation.features import HtmlPopupServiceValidation, ExtendedHtmlPopupServiceValidation, GetFeatureServiceValidation, AttributesServiceValidation
 from chsdi.lib.validation.find import FindServiceValidation
-from chsdi.lib.validation.identify import IdentifyServiceValidation
+from chsdi.lib.validation.identify import IdentifyServiceValidation, ALL_TIME_INSTANTS
 from chsdi.lib.helpers import format_query, decompress_gzipped_string, center_from_box2d, make_geoadmin_url, shift_to, unnacent_where_text
 from chsdi.lib.filters import full_text_search
 from chsdi.models.s3_client import get_file_from_bucket
@@ -527,7 +527,8 @@ def _get_features_for_filters(params, layerBodIds, maxFeatures=None, where=None)
                 timeInstantColumn = model.time_instant_column()
                 timeInstantIndex = layerBodIds.index(layer)
                 timeInstant = params.timeInstant[timeInstantIndex]
-                if timeInstant:
+                # timeInstant=all: no time filter, features of all years
+                if timeInstant and timeInstant != ALL_TIME_INSTANTS:
                     query = query.filter(
                         timeInstantColumn == timeInstant)
 
@@ -712,7 +713,8 @@ def _get_features_releases(model, params):
             params.srid
         )
         query = query.filter(geomFilter)
-    if params.timeInstant is not None and hasattr(model, '__timeInstant__'):
+    if params.timeInstant is not None and ALL_TIME_INSTANTS not in params.timeInstant and \
+            hasattr(model, '__timeInstant__'):
         timeInstantColumn = model.time_instant_column()
         query = query.filter(timeInstantColumn == params.timeInstant)
     if hasattr(model, 'bgdi_order'):
