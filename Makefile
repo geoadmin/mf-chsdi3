@@ -95,22 +95,6 @@ CURRENT_DATE ?= $(shell date -u +"%Y-%m-%d %H:%M:%S %z")
 # Python files (for linting)
 PYTHON_FILES := $(shell find chsdi/* tests/* -path chsdi/static -prune -o -path tests/e2e -prune -o -type f -name "*.py" -print)
 
-# Linting rules
-PEP8_IGNORE := "E128,E221,E241,E251,E272,E305,E501,E711,E731,W503,W504,W605"
-
-# E128: continuation line under-indented for visual indent
-# E221: multiple spaces before operator
-# E241: multiple spaces after ':'
-# E251: multiple spaces around keyword/parameter equals
-# E272: multiple spaces before keyword
-# E501: line length 79 per default
-# E711: comparison to None should be 'if cond is None:' (SQLAlchemy's filter syntax requires this ignore!)
-# E731: do not assign a lambda expression, use a def
-# TODO: break before or after, but decide
-# W503: line break before binary operator
-# W504: line break afterbinary operator
-# W605 invalid escape sequence
-
 .PHONY: help
 help:
 	@echo "Usage: make <target>"
@@ -381,7 +365,7 @@ teste2e: guard-VENV clean_logs local-templates build
 .PHONY: lint
 lint: guard-VENV
 	@echo "${GREEN}Linting python files...${RESET}";
-	${FLAKE8} --ignore=${PEP8_IGNORE} $(PYTHON_FILES)
+	${FLAKE8} $(PYTHON_FILES)
 	${PYLINT} .
 
 
@@ -389,7 +373,7 @@ lint: guard-VENV
 .PHONY: autolint
 autolint: guard-VENV
 	@echo "${GREEN}Auto correction of python files...${RESET}";
-	${AUTOPEP8} --in-place --aggressive --aggressive --verbose --ignore=${PEP8_IGNORE} $(PYTHON_FILES)
+	${AUTOPEP8} --in-place --aggressive --aggressive --verbose $(PYTHON_FILES)
 
 
 # Compiling targets
