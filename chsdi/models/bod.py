@@ -1,3 +1,5 @@
+import re
+
 import cachetools.func
 
 from gatilegrid import getTileGrid
@@ -373,6 +375,30 @@ def get_bod_model(lang):
         return BodLayerEn
     else:
         return BodLayerDe
+
+
+def get_latest_year_from_timestamps(timestamps):
+    '''Return the most recent real year (int) of a BOD timestamps list, or None.
+
+    Timestamps can be years ('2026'), dates ('20250101') or ISO dates. Values
+    without a leading year (e.g. 'current') and the year 9999, which the
+    backends use to describe "all/current data" (e.g. '99990101'), are ignored.
+    '''
+    years = []
+    for timestamp in timestamps or []:
+        match = re.match(r'^(\d{4})', str(timestamp))
+        if match:
+            year = int(match.group(1))
+            if year != 9999:
+                years.append(year)
+    return max(years) if years else None
+
+
+def get_layer_latest_year(db, layerBodId):
+    '''Return the most recent year in the BOD timestamps of a layer, or None.'''
+    timestamps = db.query(LayersConfig.timestamps).filter(
+        LayersConfig.layerBodId == layerBodId).scalar()
+    return get_latest_year_from_timestamps(timestamps)
 
 
 class CacheUpdate(Base):
