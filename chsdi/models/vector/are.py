@@ -93,20 +93,6 @@ class Bauzonen(Base, Vector):
 register(Bauzonen.__bodId__, Bauzonen)
 
 
-class Gemeindetyp(Base, Vector):
-    __tablename__ = 'gemeindetyp_1990_9klassen'
-    __table_args__ = ({'schema': 'siedlung_landschaft', 'autoload': False})
-    __template__ = 'templates/htmlpopup/gemeindetyp.mako'
-    __bodId__ = 'ch.are.gemeindetyp-1990-9klassen'
-    __label__ = 'name'
-    id = Column('gde_no', Integer, primary_key=True)
-    name = Column('name', Unicode)
-    nom = Column('nom', Unicode)
-    the_geom = Column(Geometry2D)
-
-register(Gemeindetyp.__bodId__, Gemeindetyp)
-
-
 class WindenergieBundesinteressen(Base, Vector):
     __tablename__ = 'windenergie_bundesint'
     __table_args__ = ({'schema': 'siedlung_landschaft', 'autoload': False})
