@@ -1531,20 +1531,6 @@ class LuftraeumeNahKontrollBezirke(Base, LuftraeumeBase, Vector):
 register(LuftraeumeNahKontrollBezirke.__bodId__, LuftraeumeNahKontrollBezirke)
 
 
-class HindernisbegrenzungsflaechenPerimeter(Base, Vector):
-    __tablename__ = 'hindernisbegrenzungsflaechen_perimeter'
-    __table_args__ = ({'schema': 'bazl', 'autoload': False})
-    __bodId__ = 'ch.bazl.hindernisbegrenzungsflaechen-perimeter'
-    id = Column('bgdi_id', Integer, primary_key=True)
-    feature_id = Column('id', Integer)
-    icao = Column('icao', Unicode)
-    name = Column('name', Unicode)
-    status = Column('status', Integer)
-    the_geom = Column(Geometry2D)
-
-register(HindernisbegrenzungsflaechenPerimeter.__bodId__, HindernisbegrenzungsflaechenPerimeter)
-
-
 class HindernisbegrenzungsflaechenKataster:
     __table_args__ = ({'schema': 'bazl', 'autoload': False})
     __template__ = 'templates/htmlpopup/hindernisbegrenzungsflaechen_kataster.mako'
@@ -1567,18 +1553,6 @@ class HindernisbegrenzungsflaechenKatasterOlsLine(Base, Hindernisbegrenzungsflae
     __tablename__ = 'hindernisbegrenzungsflaechen_kataster_olsline'
 
 register(HindernisbegrenzungsflaechenKatasterOlsLine.__bodId__, HindernisbegrenzungsflaechenKatasterOlsLine)
-
-
-class IntrinsischesBodenrisikoSora(Base, Vector):
-    __tablename__ = 'intrinsisches_bodenrisiko_sora'
-    __table_args__ = ({'schema': 'bazl', 'autoload': False})
-    __template__ = 'templates/htmlpopup/bazl_intrinsisches_bodenrisiko.mako'
-    __bodId__ = 'ch.bazl.intrinsisches-bodenrisiko_sora'
-    id = Column('id', Integer, primary_key=True)
-    density_pop_km2 = Column('density_pop_km2', Integer)
-    the_geom = Column(Geometry2D)
-
-register(IntrinsischesBodenrisikoSora.__bodId__, IntrinsischesBodenrisikoSora)
 
 
 class IntrinsischesBodenrisikoSora100(Base, Vector):

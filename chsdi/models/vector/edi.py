@@ -155,69 +155,6 @@ class ArealstatistikBodenbedeckung(Base, Vector):
 register(ArealstatistikBodenbedeckung.__bodId__, ArealstatistikBodenbedeckung)
 
 
-class ArealstatistikBodennutzung(Base, Vector):
-    __tablename__ = 'arealstatistik_nolu_2009'
-    __table_args__ = ({'schema': 'bfs', 'autoload': False})
-    __template__ = 'templates/htmlpopup/arealstatistik_nolu.mako'
-    __bodId__ = 'ch.bfs.arealstatistik-bodennutzung'
-    # __minscale__ = 5001
-    __maxscale__ = 50000
-    # specially big layer
-    __label__ = 'id'
-    id = Column('bgdi_id', Integer, primary_key=True)
-    fj85 = Column('fj85', Integer)
-    fj97 = Column('fj97', Integer)
-    fj09 = Column('fj09', Integer)
-    id_arealstatistik_nolu_85 = Column('id_arealstatistik_nolu_85', Integer)
-    id_arealstatistik_nolu_97 = Column('id_arealstatistik_nolu_97', Integer)
-    id_arealstatistik_nolu_09 = Column('id_arealstatistik_nolu_09', Integer)
-    the_geom = Column(Geometry2D)
-
-register(ArealstatistikBodennutzung.__bodId__, ArealstatistikBodennutzung)
-
-
-class ArealstatistikBodennutzung1997(Base, Vector):
-    __tablename__ = 'arealstatistik_nolu_1997'
-    __table_args__ = ({'schema': 'bfs', 'autoload': False})
-    __template__ = 'templates/htmlpopup/arealstatistik_nolu.mako'
-    __bodId__ = 'ch.bfs.arealstatistik-bodennutzung-1997'
-    # __minscale__ = 5001
-    __maxscale__ = 50000
-    # specially big layer
-    __label__ = 'id'
-    id = Column('bgdi_id', Integer, primary_key=True)
-    fj85 = Column('fj85', Integer)
-    fj97 = Column('fj97', Integer)
-    fj09 = Column('fj09', Integer)
-    id_arealstatistik_nolu_85 = Column('id_arealstatistik_nolu_85', Integer)
-    id_arealstatistik_nolu_97 = Column('id_arealstatistik_nolu_97', Integer)
-    id_arealstatistik_nolu_09 = Column('id_arealstatistik_nolu_09', Integer)
-    the_geom = Column(Geometry2D)
-
-register(ArealstatistikBodennutzung1997.__bodId__, ArealstatistikBodennutzung1997)
-
-
-class ArealstatistikBodennutzung1985(Base, Vector):
-    __tablename__ = 'arealstatistik_nolu_1985'
-    __table_args__ = ({'schema': 'bfs', 'autoload': False})
-    __template__ = 'templates/htmlpopup/arealstatistik_nolu.mako'
-    __bodId__ = 'ch.bfs.arealstatistik-bodennutzung-1985'
-    # __minscale__ = 5001
-    __maxscale__ = 50000
-    # specially big layer
-    __label__ = 'id'
-    id = Column('bgdi_id', Integer, primary_key=True)
-    fj85 = Column('fj85', Integer)
-    fj97 = Column('fj97', Integer)
-    fj09 = Column('fj09', Integer)
-    id_arealstatistik_nolu_85 = Column('id_arealstatistik_nolu_85', Integer)
-    id_arealstatistik_nolu_97 = Column('id_arealstatistik_nolu_97', Integer)
-    id_arealstatistik_nolu_09 = Column('id_arealstatistik_nolu_09', Integer)
-    the_geom = Column(Geometry2D)
-
-register(ArealstatistikBodennutzung1985.__bodId__, ArealstatistikBodennutzung1985)
-
-
 class RadonKarte(Base, Vector):
     __tablename__ = 'radonkarte'
     __table_args__ = ({'schema': 'bag', 'autoload': False})
