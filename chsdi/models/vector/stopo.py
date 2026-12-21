@@ -1561,26 +1561,6 @@ class GeologieRohstoffeVererzungen(Base, Vector):
 register(GeologieRohstoffeVererzungen.__bodId__, GeologieRohstoffeVererzungen)
 
 
-class GeologieRohstoffeNaturwerksteineAbbau(Base, Vector):
-    __tablename__ = 'rohstoffe_naturwerksteineabbau'
-    __table_args__ = ({'schema': 'geol', 'autoload': False})
-    __template__ = 'templates/htmlpopup/rohstoffe_naturwerksteine_abbau.mako'
-    __bodId__ = 'ch.swisstopo.geologie-rohstoffe-naturwerksteine_abbau'
-    __label__ = 'obname'
-    id = Column('obid', Integer, primary_key=True)
-    obname = Column('obname', Unicode)
-    tckind = Column('tckind', Unicode)
-    ltkinds = Column('ltkinds', Unicode)
-    emkinds = Column('emkinds', Unicode)
-    stkind = Column('stkind', Unicode)
-    clkind = Column('clkind', Unicode)
-    purl = Column('purl', Unicode)
-    the_geom = Column(Geometry2D)
-
-register(GeologieRohstoffeNaturwerksteineAbbau.__bodId__, GeologieRohstoffeNaturwerksteineAbbau)
-
-
-
 class GeologieRohstoffeSalzAbbauVerarbeitung(Base, Vector):
     __tablename__ = 'rohstoffe_salzabbauverarbeitung'
     __table_args__ = ({'schema': 'geol', 'autoload': False})
