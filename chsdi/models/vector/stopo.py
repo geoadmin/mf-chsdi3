@@ -1580,24 +1580,6 @@ class GeologieRohstoffeNaturwerksteineAbbau(Base, Vector):
 register(GeologieRohstoffeNaturwerksteineAbbau.__bodId__, GeologieRohstoffeNaturwerksteineAbbau)
 
 
-class GeologieRohstoffeGebrocheneGesteine(Base, Vector):
-    __tablename__ = 'rohstoffe_gebrochenegesteineabbau'
-    __table_args__ = ({'schema': 'geol', 'autoload': False})
-    __template__ = 'templates/htmlpopup/rohstoffe_gebrochene_gesteine.mako'
-    __bodId__ = 'ch.swisstopo.geologie-rohstoffe-gebrochene_gesteine_abbau'
-    __label__ = 'obname'
-    id = Column('obid', Integer, primary_key=True)
-    obname = Column('obname', Unicode)
-    tckind = Column('tckind', Unicode)
-    ltkinds = Column('ltkinds', Unicode)
-    emkinds = Column('emkinds', Unicode)
-    stkind = Column('stkind', Unicode)
-    clkind = Column('clkind', Unicode)
-    purl = Column('purl', Unicode)
-    the_geom = Column(Geometry2D)
-
-register(GeologieRohstoffeGebrocheneGesteine.__bodId__, GeologieRohstoffeGebrocheneGesteine)
-
 
 class GeologieRohstoffeSalzAbbauVerarbeitung(Base, Vector):
     __tablename__ = 'rohstoffe_salzabbauverarbeitung'
