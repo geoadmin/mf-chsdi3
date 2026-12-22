@@ -8,21 +8,29 @@
         ltkinds_text = 'ltkinds_%s' %lang
     %>
 
-    <tr>
-        <td class="cell-left">${_(layer + '.obname')}</td>
-        <td>${c['attributes']['obname'] or '-'}</td>
-    </tr>
+    % if c['attributes']['type'] == 'production':
+        <tr>
+            <td class="cell-left">${_(layer + '.obname_production')}</td>
+            <td>${c['attributes']['obname'] or '-'}</td>
+        </tr>
+        <tr>
+            <td class="cell-left">${_(layer + '.stkind_production')}</td>
+            <td>${c['attributes'][stkind_text] or '-'}</td>
+        </tr>
+    % endif
     % if c['attributes']['type'] == 'mining':
+        <tr>
+            <td class="cell-left">${_(layer + '.obname_mining')}</td>
+            <td>${c['attributes']['obname'] or '-'}</td>
+        </tr>
         <tr>
             <td class="cell-left">${_(layer + '.cpkind')}</td>
             <td>${c['attributes']['cpkind'] or '-'}</td>
         </tr>
-    % endif
-    <tr>
-        <td class="cell-left">${_(layer + '.stkind')}</td>
-        <td>${c['attributes'][stkind_text] or '-'}</td>
-    </tr>
-    % if c['attributes']['type'] == 'mining':
+        <tr>
+            <td class="cell-left">${_(layer + '.stkind_mining')}</td>
+            <td>${c['attributes'][stkind_text] or '-'}</td>
+        </tr>
         <tr>
             <td class="cell-left">${_(layer + '.ltkinds')}</td>
             <td>${c['attributes'][ltkinds_text] or '-'}</td>
