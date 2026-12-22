@@ -1583,6 +1583,56 @@ class GeologieRohstoffeSalzAbbauVerarbeitung(Base, Vector):
 register(GeologieRohstoffeSalzAbbauVerarbeitung.__bodId__, GeologieRohstoffeSalzAbbauVerarbeitung)
 
 
+class GeologieRohstoffeNaturwerksteineAbbau(Base, Vector):
+    __tablename__ = 'rohstoffe_naturwerksteineabbau_pnt'
+    __table_args__ = ({'schema': 'geol', 'autoload': False})
+    __template__ = 'templates/htmlpopup/rohstoffe_naturwerksteine_abbau.mako'
+    __bodId__ = 'ch.swisstopo.geologie-rohstoffe-naturwerksteine_abbau'
+    __label__ = 'obname'
+    id = Column('bgdi_id', Integer, primary_key=True)
+    obname = Column('obname', Unicode)
+    type = Column('type', Unicode)
+    cpkind = Column('cpkind', Unicode)
+    stkind_de = Column('stkind_de', Unicode)
+    stkind_fr = Column('stkind_fr', Unicode)
+    stkind_it = Column('stkind_it', Unicode)
+    stkind_en = Column('stkind_en', Unicode)
+    ltkinds_de = Column('ltkinds_de', Unicode)
+    ltkinds_fr = Column('ltkinds_fr', Unicode)
+    ltkinds_it = Column('ltkinds_it', Unicode)
+    ltkinds_en = Column('ltkinds_en', Unicode)
+    trade_name = Column('trade_name', Unicode)
+    purl = Column('purl', Unicode)
+    swissgeol_link = Column('swissgeol_link', Unicode)
+    the_geom = Column(Geometry2D)
+
+register(GeologieRohstoffeNaturwerksteineAbbau.__bodId__, GeologieRohstoffeNaturwerksteineAbbau)
+
+
+class GeologieRohstoffeGebrocheneGesteineAbbau(Base, Vector):
+    __tablename__ = 'rohstoffe_gebrochenegesteineabbau_pnt'
+    __table_args__ = ({'schema': 'geol', 'autoload': False})
+    __template__ = 'templates/htmlpopup/rohstoffe_gebrochene_gesteine_abbau.mako'
+    __bodId__ = 'ch.swisstopo.geologie-rohstoffe-gebrochene_gesteine_abbau'
+    __label__ = 'obname'
+    id = Column('bgdi_id', Integer, primary_key=True)
+    obname = Column('obname', Unicode)
+    type = Column('type', Unicode)
+    stkind_de = Column('stkind_de', Unicode)
+    stkind_fr = Column('stkind_fr', Unicode)
+    stkind_it = Column('stkind_it', Unicode)
+    stkind_en = Column('stkind_en', Unicode)
+    ltkinds_de = Column('ltkinds_de', Unicode)
+    ltkinds_fr = Column('ltkinds_fr', Unicode)
+    ltkinds_it = Column('ltkinds_it', Unicode)
+    ltkinds_en = Column('ltkinds_en', Unicode)
+    purl = Column('purl', Unicode)
+    swissgeol_link = Column('swissgeol_link', Unicode)
+    the_geom = Column(Geometry2D)
+
+register(GeologieRohstoffeGebrocheneGesteineAbbau.__bodId__, GeologieRohstoffeGebrocheneGesteineAbbau)
+
+
 class GeologieTektonischeKarteLine(Base, Vector):
     __tablename__ = 'tektonische_karte_line'
     __table_args__ = ({'schema': 'geol', 'autoload': False})
