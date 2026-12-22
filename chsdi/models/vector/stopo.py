@@ -1591,6 +1591,7 @@ class GeologieRohstoffeNaturwerksteineAbbau(Base, Vector):
     __label__ = 'obname'
     id = Column('bgdi_id', Integer, primary_key=True)
     obname = Column('obname', Unicode)
+    type = Column('type', Unicode)
     cpkind = Column('cpkind', Unicode)
     stkind_de = Column('stkind_de', Unicode)
     stkind_fr = Column('stkind_fr', Unicode)
@@ -1612,10 +1613,11 @@ class GeologieRohstoffeGebrocheneGesteineAbbau(Base, Vector):
     __tablename__ = 'rohstoffe_gebrochenegesteineabbau_pnt'
     __table_args__ = ({'schema': 'geol', 'autoload': False})
     __template__ = 'templates/htmlpopup/rohstoffe_gebrochene_gesteine_abbau.mako'
-    __bodId__ = 'ch.swisstopo.geologie-rohstoffe-gebrochene-gesteine_abbau'
+    __bodId__ = 'ch.swisstopo.geologie-rohstoffe-gebrochene_gesteine_abbau'
     __label__ = 'obname'
     id = Column('bgdi_id', Integer, primary_key=True)
     obname = Column('obname', Unicode)
+    type = Column('type', Unicode)
     stkind_de = Column('stkind_de', Unicode)
     stkind_fr = Column('stkind_fr', Unicode)
     stkind_it = Column('stkind_it', Unicode)
